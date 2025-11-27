@@ -1,0 +1,246 @@
+{% load static %}
+{% load mantto_tags %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2196F3">
+    <meta name="description" content="Sistema de Seguimiento de Mantenimiento">
+    <title>{% block title %}Mantto - Seguimiento{% endblock %}</title>
+    
+    <!-- PWA - DESHABILITADO TEMPORALMENTE -->
+    <!-- <link rel="manifest" href="{% url 'manifest' %}"> -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mantto">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'mantto/css/style.css' %}">
+    
+    <!-- Script de tema (cargar antes del body para evitar flash) -->
+    <script src="{% static 'mantto/js/theme.js' %}"></script>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{% url 'home' %}" class="nav-brand">
+                <span class="icon">🔧</span>
+                <span>Mantto</span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-menu" id="navMenu">
+                {% if user.is_authenticated %}
+                    {% if user|es_admin %}
+                        <a href="{% url 'admin_dashboard' %}" class="nav-link">Dashboard</a>
+                        <a href="{% url 'admin_calendario' %}" class="nav-link">Calendario</a>
+                        <a href="{% url 'admin_clonar_actividades' %}" class="nav-link">Clonar Actividades</a>
+                        <a href="{% url 'admin_usuarios' %}" class="nav-link">Usuarios</a>
+                        <a href="{% url 'admin_bonos' %}" class="nav-link">Bonos</a>
+                        <a href="{% url 'admin_saldos_trabajadores' %}" class="nav-link">Saldos</a>
+                        <a href="{% url 'estadisticas' %}" class="nav-link">Estadísticas</a>
+                    {% else %}
+                        <a href="{% url 'trabajador_dashboard' %}" class="nav-link">Dashboard</a>
+                        <a href="{% url 'trabajador_mis_actividades' %}" class="nav-link">Mis Actividades</a>
+                        <a href="{% url 'estadisticas' %}" class="nav-link">Estadísticas</a>
+                    {% endif %}
+                    <div class="nav-user">
+                        <!-- Selector de Tema -->
+                        <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" title="Cambiar tema">
+                            <span class="theme-toggle-icon" id="themeIcon">🌙</span>
+                            <span id="themeText">Oscuro</span>
+                        </button>
+                        {% load mantto_tags %}
+                        {% if user.perfilusuario.foto %}
+                        <img src="{{ user.perfilusuario.foto.url }}" alt="{{ user.get_full_name|default:user.username }}" class="user-avatar" style="width: 32px; height: 32px; border-radius: 50%; margin-right: 8px; object-fit: cover;">
+                        {% else %}
+                        <div class="user-avatar-placeholder" style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary-color); color: var(--white); display: inline-flex; align-items: center; justify-content: center; margin-right: 8px; font-weight: bold; font-size: 0.9rem;">
+                            {{ user.get_full_name|default:user.username|first|upper }}
+                        </div>
+                        {% endif %}
+                        <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+                        <a href="{% url 'logout' %}" class="btn-logout">Salir</a>
+                    </div>
+                {% else %}
+                    <!-- Selector de Tema (también visible cuando no hay sesión) -->
+                    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" title="Cambiar tema">
+                        <span class="theme-toggle-icon" id="themeIcon">🌙</span>
+                        <span id="themeText">Oscuro</span>
+                    </button>
+                    <a href="{% url 'login' %}" class="nav-link">Iniciar Sesión</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                    <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Floating Action Button -->
+    {% if user.is_authenticated %}
+        {% if user|es_admin %}
+            <a href="{% url 'admin_crear_actividad' %}" class="fab" title="Crear Actividad">
+                <span>+</span>
+            </a>
+        {% else %}
+            <a href="{% url 'trabajador_crear_actividad' %}" class="fab" title="Crear Tarea">
+                <span>+</span>
+            </a>
+        {% endif %}
+    {% endif %}
+
+    <!-- Modal para ampliar imágenes -->
+    <div id="imageModal" class="image-modal">
+        <span class="image-modal-close" onclick="closeImageModal()">&times;</span>
+        <img class="image-modal-content" id="modalImage" src="" alt="Imagen ampliada">
+        <div class="image-modal-info" id="modalInfo"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{% static 'mantto/js/main.js' %}?v=2"></script>
+    <script>
+        // Función para abrir el modal de imagen
+        function openImageModal(imageSrc, imageAlt = '') {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const modalInfo = document.getElementById('modalInfo');
+            
+            modal.classList.add('active');
+            modalImg.src = imageSrc;
+            modalInfo.textContent = imageAlt || 'Imagen ampliada';
+            
+            // Prevenir scroll del body
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // Función para cerrar el modal
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Cerrar al hacer clic fuera de la imagen
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('imageModal');
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        closeImageModal();
+                    }
+                });
+                
+                // Cerrar con tecla ESC
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && modal.classList.contains('active')) {
+                        closeImageModal();
+                    }
+                });
+            }
+            
+            // Hacer todas las imágenes de seguimiento clickeables
+            document.querySelectorAll('.image-gallery img, .image-item img').forEach(function(img) {
+                // Solo si no es una foto de perfil (pequeña)
+                if (img.width > 50 || img.height > 50) {
+                    img.style.cursor = 'pointer';
+                    img.addEventListener('click', function() {
+                        openImageModal(this.src, this.alt);
+                    });
+                }
+            });
+        });
+        
+        // Toggle mobile menu
+        const navToggle = document.getElementById('navToggle');
+        const navMenu = document.getElementById('navMenu');
+        
+        if (navToggle && navMenu) {
+            navToggle.addEventListener('click', function() {
+                navToggle.classList.toggle('active');
+                navMenu.classList.toggle('active');
+            });
+            
+            // Cerrar menú al hacer clic en un enlace
+            const navLinks = navMenu.querySelectorAll('.nav-link');
+            navLinks.forEach(function(link) {
+                link.addEventListener('click', function() {
+                    navToggle.classList.remove('active');
+                    navMenu.classList.remove('active');
+                });
+            });
+            
+            // Cerrar menú al hacer clic fuera
+            document.addEventListener('click', function(event) {
+                const isClickInsideNav = navMenu.contains(event.target) || navToggle.contains(event.target);
+                if (!isClickInsideNav && navMenu.classList.contains('active')) {
+                    navToggle.classList.remove('active');
+                    navMenu.classList.remove('active');
+                }
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+    
+    <!-- Service Worker Registration - DESHABILITADO TEMPORALMENTE -->
+    <script>
+        // DESHABILITAR COMPLETAMENTE EL SERVICE WORKER TEMPORALMENTE
+        // Para diagnosticar el problema del HTML incorrecto
+        (function() {
+            console.log('🔍 Modo diagnóstico: Service Worker deshabilitado');
+            if ('serviceWorker' in navigator) {
+                // Solo desregistrar, NO registrar nuevo
+                navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                    console.log('🧹 Desregistrando', registrations.length, 'Service Workers...');
+                    return Promise.all(
+                        registrations.map(function(registration) {
+                            return registration.unregister().then(function(success) {
+                                console.log(success ? '✅' : '❌', 'SW desregistrado:', registration.scope);
+                                return success;
+                            });
+                        })
+                    );
+                }).then(function() {
+                    if ('caches' in window) {
+                        return caches.keys().then(function(cacheNames) {
+                            console.log('🧹 Limpiando', cacheNames.length, 'caches...');
+                            return Promise.all(
+                                cacheNames.map(function(cacheName) {
+                                    console.log('🗑️ Cache eliminado:', cacheName);
+                                    return caches.delete(cacheName);
+                                })
+                            );
+                        });
+                    }
+                }).then(function() {
+                    console.log('✅ Limpieza completada. Service Worker NO se registrará.');
+                    console.log('📋 Verifica que el HTML mostrado sea el correcto de este proyecto.');
+                }).catch(function(err) {
+                    console.error('❌ Error en limpieza:', err);
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
+

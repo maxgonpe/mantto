@@ -1,0 +1,41 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión - Mantto{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="text-align: center;">Iniciar Sesión</h2>
+        </div>
+        
+        <form method="post" style="margin-top: 20px;">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">Usuario</label>
+                <input type="text" name="username" class="form-control" required autofocus>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Contraseña</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            
+            {% if form.errors %}
+            <div style="background: var(--danger-color); color: var(--white); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                Usuario o contraseña incorrectos
+            </div>
+            {% endif %}
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Iniciar Sesión</button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'registro' %}" style="color: var(--primary-color); text-decoration: none;">¿No tienes cuenta? Regístrate</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

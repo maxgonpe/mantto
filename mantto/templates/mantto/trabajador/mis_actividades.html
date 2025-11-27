@@ -1,0 +1,47 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Mis Actividades - Mantto{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Mis Actividades</h2>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'trabajador_crear_actividad' %}" class="btn btn-primary btn-sm">+ Nueva Tarea</a>
+            <a href="{% url 'trabajador_dashboard' %}" class="btn btn-secondary btn-sm">← Dashboard</a>
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{% url 'trabajador_mis_actividades' %}" class="btn {% if not estado_filter %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">Todas</a>
+        <a href="{% url 'trabajador_mis_actividades' %}?estado=iniciada" class="btn {% if estado_filter == 'iniciada' %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">Iniciadas</a>
+        <a href="{% url 'trabajador_mis_actividades' %}?estado=en_proceso" class="btn {% if estado_filter == 'en_proceso' %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">En Proceso</a>
+        <a href="{% url 'trabajador_mis_actividades' %}?estado=detenida" class="btn {% if estado_filter == 'detenida' %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">Detenidas</a>
+        <a href="{% url 'trabajador_mis_actividades' %}?estado=terminada" class="btn {% if estado_filter == 'terminada' %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">Terminadas</a>
+    </div>
+    
+    <div class="activity-list">
+        {% for actividad in actividades %}
+        <div class="activity-item estado-{{ actividad.estado }}" onclick="window.location.href='{% url 'trabajador_detalle_actividad' actividad.id %}'">
+            <div class="activity-header">
+                <div>
+                    <div class="activity-title">{{ actividad.nombre }}</div>
+                    <div class="activity-meta">
+                        <span>📅 {{ actividad.fecha_inicio|date:"d/m/Y H:i" }} - {{ actividad.fecha_fin|date:"d/m/Y H:i" }}</span>
+                        <span>📋 {{ actividad.get_tipo_display }}</span>
+                    </div>
+                </div>
+                <span class="badge badge-{{ actividad.estado }}">{{ actividad.get_estado_display }}</span>
+            </div>
+            {% if actividad.descripcion %}
+            <p style="color: var(--text-secondary); margin-top: 10px;">{{ actividad.descripcion|truncatewords:20 }}</p>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 40px;">No hay actividades con este filtro</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

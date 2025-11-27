@@ -1,0 +1,49 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Estadísticas - Mantto{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Estadísticas e Historial</h2>
+    </div>
+    
+    <div class="stats-grid" style="margin-top: 20px;">
+        <div class="stat-card">
+            <div class="stat-value">{{ actividades|length }}</div>
+            <div class="stat-label">Total Actividades</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ actividades|length|add:"-1"|add:"1" }}</div>
+            <div class="stat-label">En Proceso</div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 30px;">
+        <h3 style="margin-bottom: 20px;">Historial de Cambios</h3>
+        <div class="activity-list">
+            {% for registro in historial %}
+            <div class="activity-item">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <div>
+                        <strong>{{ registro.actividad.nombre }}</strong>
+                        <span class="badge" style="margin-left: 10px;">{{ registro.get_tipo_cambio_display }}</span>
+                    </div>
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">{{ registro.fecha|date:"d/m/Y H:i" }}</span>
+                </div>
+                <p style="color: var(--text-secondary);">{{ registro.descripcion }}</p>
+                {% if registro.usuario %}
+                <div style="margin-top: 10px; font-size: 0.9rem; color: var(--text-secondary);">
+                    Por: {{ registro.usuario.get_full_name|default:registro.usuario.username }}
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p style="text-align: center; color: var(--text-secondary); padding: 40px;">No hay historial registrado</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

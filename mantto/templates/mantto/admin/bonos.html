@@ -1,0 +1,114 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Bonos Generados - Mantto{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">💰 Bonos Generados</h2>
+        <a href="{% url 'admin_saldos_trabajadores' %}" class="btn btn-primary btn-sm">Ver Saldos</a>
+    </div>
+    
+    <!-- Filtros -->
+    <div style="padding: 20px; background: #f5f5f5; border-bottom: 1px solid #ddd;">
+        <form method="get" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: end;">
+            <div class="form-group" style="flex: 1; min-width: 200px;">
+                <label class="form-label">Trabajador</label>
+                <select name="trabajador" class="form-control">
+                    <option value="">Todos</option>
+                    {% for trabajador in trabajadores %}
+                    <option value="{{ trabajador.id }}" {% if trabajador_filtro == trabajador.id %}selected{% endif %}>
+                        {{ trabajador.get_full_name|default:trabajador.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 200px;">
+                <label class="form-label">Estado</label>
+                <select name="pagado" class="form-control">
+                    <option value="">Todos</option>
+                    <option value="no" {% if pagado_filtro == 'no' %}selected{% endif %}>Pendientes</option>
+                    <option value="si" {% if pagado_filtro == 'si' %}selected{% endif %}>Pagados</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">Filtrar</button>
+                <a href="{% url 'admin_bonos' %}" class="btn btn-secondary">Limpiar</a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Estadísticas -->
+    <div style="padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; background: #E3F2FD;">
+        <div>
+            <strong>Total Bonos:</strong>
+            <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">{{ total_bonos }}</div>
+        </div>
+        <div>
+            <strong>Total Pendiente:</strong>
+            <div style="font-size: 1.5rem; font-weight: bold; color: #f57c00;">${{ total_pendiente|floatformat:2 }}</div>
+        </div>
+        <div>
+            <strong>Total Pagado:</strong>
+            <div style="font-size: 1.5rem; font-weight: bold; color: var(--success-color);">${{ total_pagado|floatformat:2 }}</div>
+        </div>
+    </div>
+    
+    <!-- Lista de Bonos -->
+    <div style="padding: 20px;">
+        {% if bonos %}
+        <div style="overflow-x: auto;">
+            <table class="table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f5f5f5; border-bottom: 2px solid #ddd;">
+                        <th style="padding: 12px; text-align: left;">Trabajador</th>
+                        <th style="padding: 12px; text-align: left;">Actividad</th>
+                        <th style="padding: 12px; text-align: right;">Bono Fijo</th>
+                        <th style="padding: 12px; text-align: right;">Factor</th>
+                        <th style="padding: 12px; text-align: right;">Monto</th>
+                        <th style="padding: 12px; text-align: center;">Estado</th>
+                        <th style="padding: 12px; text-align: center;">Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bono in bonos %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                {% if bono.trabajador.perfilusuario.foto %}
+                                <img src="{{ bono.trabajador.perfilusuario.foto.url }}" alt="{{ bono.trabajador.username }}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                                {% else %}
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                    {{ bono.trabajador.username|first|upper }}
+                                </div>
+                                {% endif %}
+                                {{ bono.trabajador.get_full_name|default:bono.trabajador.username }}
+                            </div>
+                        </td>
+                        <td style="padding: 12px;">{{ bono.actividad.nombre|truncatewords:5 }}</td>
+                        <td style="padding: 12px; text-align: right;">${{ bono.bono_fijo_original|floatformat:2 }}</td>
+                        <td style="padding: 12px; text-align: right;">{{ bono.factor_cumplimiento_aplicado|floatformat:2 }}</td>
+                        <td style="padding: 12px; text-align: right; font-weight: bold; color: var(--success-color);">${{ bono.monto|floatformat:2 }}</td>
+                        <td style="padding: 12px; text-align: center;">
+                            <span class="badge badge-{% if bono.pagado %}success{% else %}warning{% endif %}">
+                                {% if bono.pagado %}✅ Pagado{% else %}⏳ Pendiente{% endif %}
+                            </span>
+                        </td>
+                        <td style="padding: 12px; text-align: center;">{{ bono.fecha_generacion|date:"d/m/Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+            <p style="font-size: 1.2rem;">No se encontraron bonos con los filtros seleccionados</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+
+

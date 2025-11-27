@@ -1,0 +1,100 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Saldos de Trabajadores - Mantto{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">💰 Saldos de Trabajadores</h2>
+        <a href="{% url 'admin_bonos' %}" class="btn btn-secondary btn-sm">Ver Bonos</a>
+        <a href="{% url 'admin_registrar_pago' %}" class="btn btn-primary btn-sm">➕ Registrar Pago</a>
+    </div>
+    
+    <!-- Resumen General -->
+    <div style="padding: 20px; background: #E3F2FD; border-bottom: 1px solid #ddd;">
+        <div style="text-align: center;">
+            <strong style="font-size: 1.1rem;">Total Pendiente General:</strong>
+            <div style="font-size: 2rem; font-weight: bold; color: #f57c00; margin-top: 10px;">
+                ${{ total_general_pendiente|floatformat:2 }}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Lista de Trabajadores -->
+    <div style="padding: 20px;">
+        {% if saldos %}
+        <div style="display: grid; gap: 20px;">
+            {% for saldo in saldos %}
+            <div style="border: 1px solid #ddd; border-radius: 8px; padding: 20px; background: white;">
+                <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 15px;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px;">
+                            {% if saldo.trabajador.perfilusuario.foto %}
+                            <img src="{{ saldo.trabajador.perfilusuario.foto.url }}" alt="{{ saldo.trabajador.username }}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                            <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;">
+                                {{ saldo.trabajador.username|first|upper }}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <h3 style="margin: 0; font-size: 1.2rem;">{{ saldo.trabajador.get_full_name|default:saldo.trabajador.username }}</h3>
+                                <p style="margin: 5px 0 0 0; color: var(--text-secondary); font-size: 0.9rem;">@{{ saldo.trabajador.username }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; flex: 2;">
+                        <div style="text-align: center; padding: 15px; background: #FFF3E0; border-radius: 5px;">
+                            <strong style="display: block; color: #f57c00; margin-bottom: 5px;">Pendiente</strong>
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #f57c00;">${{ saldo.saldo_pendiente|floatformat:2 }}</div>
+                            <small style="color: var(--text-secondary);">{{ saldo.total_bonos_pendientes }} bono{{ saldo.total_bonos_pendientes|pluralize:"s" }}</small>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: #E8F5E9; border-radius: 5px;">
+                            <strong style="display: block; color: var(--success-color); margin-bottom: 5px;">Pagado</strong>
+                            <div style="font-size: 1.5rem; font-weight: bold; color: var(--success-color);">${{ saldo.total_pagado|floatformat:2 }}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="flex: 0 0 auto;">
+                        {% if saldo.saldo_pendiente > 0 %}
+                        <a href="{% url 'admin_registrar_pago_trabajador' saldo.trabajador.id %}" class="btn btn-primary">
+                            💵 Pagar
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if saldo.bonos_pendientes %}
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <strong style="display: block; margin-bottom: 10px;">Bonos Pendientes:</strong>
+                    <div style="display: grid; gap: 10px;">
+                        {% for bono in saldo.bonos_pendientes %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                            <div>
+                                <strong>{{ bono.actividad.nombre|truncatewords:8 }}</strong>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                    Factor: {{ bono.factor_cumplimiento_aplicado|floatformat:2 }} | 
+                                    {{ bono.fecha_generacion|date:"d/m/Y" }}
+                                </div>
+                            </div>
+                            <div style="font-weight: bold; color: var(--success-color);">
+                                ${{ bono.monto|floatformat:2 }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+            <p style="font-size: 1.2rem;">No hay trabajadores con bonos pendientes o pagados</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

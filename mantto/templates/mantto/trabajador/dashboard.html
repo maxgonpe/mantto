@@ -1,0 +1,73 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Trabajador - Mantto{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ actividades_hoy|length }}</div>
+        <div class="stat-label">Actividades Hoy</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ en_proceso }}</div>
+        <div class="stat-label">En Proceso</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ terminadas }}</div>
+        <div class="stat-label">Terminadas</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Actividades de Hoy</h2>
+        <a href="{% url 'trabajador_mis_actividades' %}" class="btn btn-primary btn-sm">Ver Todas</a>
+    </div>
+    <div class="activity-list">
+        {% for actividad in actividades_hoy %}
+        <div class="activity-item estado-{{ actividad.estado }}" onclick="window.location.href='{% url 'trabajador_detalle_actividad' actividad.id %}'">
+            <div class="activity-header">
+                <div>
+                    <div class="activity-title">{{ actividad.nombre }}</div>
+                    <div class="activity-meta">
+                        <span>📅 {{ actividad.fecha_inicio|date:"H:i" }} - {{ actividad.fecha_fin|date:"H:i" }}</span>
+                        <span>📋 {{ actividad.get_tipo_display }}</span>
+                    </div>
+                </div>
+                <span class="badge badge-{{ actividad.estado }}">{{ actividad.get_estado_display }}</span>
+            </div>
+            {% if actividad.descripcion %}
+            <p style="color: var(--text-secondary); margin-top: 10px;">{{ actividad.descripcion|truncatewords:15 }}</p>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 40px;">No hay actividades programadas para hoy</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Actividades Recientes</h2>
+    </div>
+    <div class="activity-list">
+        {% for actividad in actividades_asignadas %}
+        <div class="activity-item estado-{{ actividad.estado }}" onclick="window.location.href='{% url 'trabajador_detalle_actividad' actividad.id %}'">
+            <div class="activity-header">
+                <div>
+                    <div class="activity-title">{{ actividad.nombre }}</div>
+                    <div class="activity-meta">
+                        <span>📅 {{ actividad.fecha_inicio|date:"d/m/Y H:i" }} - {{ actividad.fecha_fin|date:"d/m/Y H:i" }}</span>
+                    </div>
+                </div>
+                <span class="badge badge-{{ actividad.estado }}">{{ actividad.get_estado_display }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 40px;">No hay actividades asignadas</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

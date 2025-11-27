@@ -1,0 +1,337 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Pizarra de Eventos - Mantto{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pizarra-container {
+        padding: 20px;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+    .pizarra-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .pizarra-title {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--primary-color);
+    }
+    .semana-info {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+    .pizarra-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 15px;
+        min-width: 1400px;
+    }
+    .dia-card {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: var(--shadow);
+        min-height: 500px;
+        display: flex;
+        flex-direction: column;
+    }
+    .dia-card.hoy {
+        border: 3px solid var(--primary-color);
+        background: #E3F2FD;
+    }
+    .dia-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--border-color);
+    }
+    .dia-nombre {
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: var(--dark-color);
+    }
+    .dia-fecha {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+    .dia-actividades {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .actividad-card {
+        border-left: 4px solid var(--primary-color);
+        border-radius: 8px;
+        padding: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .actividad-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    .actividad-card.iniciada { 
+        background: #E0E0E0; /* Gris */
+        border-left-color: #757575; 
+    }
+    .actividad-card.en_proceso { 
+        background: #FFF9C4; /* Amarillo claro */
+        border-left-color: #FBC02D; 
+    }
+    .actividad-card.detenida { 
+        background: #FFEBEE; /* Rojo claro */
+        border-left-color: #F44336; 
+    }
+    .actividad-card.terminada { 
+        background: #E8F5E9; /* Verde claro */
+        border-left-color: #4CAF50; 
+    }
+    .actividad-nombre {
+        font-weight: bold;
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+        color: var(--dark-color);
+    }
+    .actividad-info {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .actividad-usuario {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 8px;
+    }
+    .actividad-usuario img {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .actividad-usuario-placeholder {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        font-weight: bold;
+    }
+    .actividad-acciones {
+        display: flex;
+        gap: 5px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-color);
+    }
+    .btn-accion {
+        flex: 1;
+        padding: 6px;
+        font-size: 0.75rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-ver {
+        background: var(--primary-color);
+        color: var(--white);
+    }
+    .btn-ver:hover {
+        background: #1976D2;
+    }
+    .btn-editar {
+        background: var(--secondary-color);
+        color: var(--white);
+    }
+    .btn-editar:hover {
+        background: #388E3C;
+    }
+    .actividad-estado {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    .estado-iniciada { background: #E3F2FD; color: #1976D2; }
+    .estado-en_proceso { background: #FFF3E0; color: #F57C00; }
+    .estado-detenida { background: #FFEBEE; color: #D32F2F; }
+    .estado-terminada { background: #E8F5E9; color: #388E3C; }
+    .empty-day {
+        text-align: center;
+        color: var(--text-secondary);
+        padding: 20px;
+        font-size: 0.9rem;
+    }
+    .nav-semana {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    .btn-nav-semana {
+        padding: 8px 15px;
+        background: var(--primary-color);
+        color: var(--white);
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+    .btn-nav-semana:hover {
+        background: #1976D2;
+    }
+    @media (max-width: 1400px) {
+        .pizarra-grid {
+            min-width: 100%;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pizarra-container">
+    <div class="pizarra-header">
+        <div>
+            <h1 class="pizarra-title">📋 Pizarra de Eventos</h1>
+            <div class="semana-info">
+                Semana del {{ lunes|date:"d/m/Y" }} al {{ domingo|date:"d/m/Y" }}
+            </div>
+        </div>
+        <div class="nav-semana">
+            <a href="?semana={{ lunes_anterior|date:'Y-m-d' }}" class="btn-nav-semana">← Semana Anterior</a>
+            <a href="?semana={{ hoy|date:'Y-m-d' }}" class="btn-nav-semana">Hoy</a>
+            <a href="?semana={{ lunes_siguiente|date:'Y-m-d' }}" class="btn-nav-semana">Semana Siguiente →</a>
+        </div>
+        {% if perfil.es_administrador %}
+        <a href="{% url 'admin_crear_actividad' %}" class="btn btn-primary">+ Nueva Actividad</a>
+        {% else %}
+        <a href="{% url 'trabajador_crear_actividad' %}" class="btn btn-primary">+ Nueva Tarea</a>
+        {% endif %}
+    </div>
+    
+    <div class="pizarra-grid">
+        {% for dia_data in actividades_por_dia %}
+        <div class="dia-card {% if dia_data.fecha == hoy %}hoy{% endif %}">
+            <div class="dia-header">
+                <div>
+                    <div class="dia-nombre">{{ dia_data.nombre }}</div>
+                    <div class="dia-fecha">{{ dia_data.fecha|date:"d/m/Y" }}</div>
+                </div>
+                <div style="background: var(--primary-color); color: var(--white); border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                    {{ dia_data.actividades|length }}
+                </div>
+            </div>
+            
+            <div class="dia-actividades">
+                {% if dia_data.actividades %}
+                    {% for actividad_data in dia_data.actividades %}
+                    {% with actividad=actividad_data.actividad detalle=actividad_data.detalle %}
+                    <div class="actividad-card {{ actividad.estado }}" onclick="event.stopPropagation();">
+                        <div class="actividad-nombre">{{ actividad.nombre }}</div>
+                        <span class="actividad-estado estado-{{ actividad.estado }}">
+                            {{ actividad.get_estado_display }}
+                        </span>
+                        
+                        <!-- Progreso -->
+                        <div style="margin-top: 8px; margin-bottom: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <span style="font-size: 0.75rem; color: var(--text-secondary);">Progreso</span>
+                                <span style="font-size: 0.75rem; font-weight: bold; color: var(--primary-color);">{{ actividad.porcentaje_avance }}%</span>
+                            </div>
+                            <div style="background: #e0e0e0; border-radius: 5px; height: 6px; overflow: hidden;">
+                                <div style="background: var(--primary-color); height: 100%; width: {{ actividad.porcentaje_avance }}%; transition: width 0.3s;"></div>
+                            </div>
+                            <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 4px;">
+                                {{ actividad.dias_completados }}/{{ actividad.total_dias }} días
+                            </div>
+                        </div>
+                        
+                        <!-- Estado del día actual -->
+                        {% if detalle %}
+                        <div style="margin-top: 5px; padding: 5px; background: {% if detalle.completado %}#f1f8f4{% else %}#fff3e0{% endif %}; border-radius: 4px; font-size: 0.75rem;">
+                            <strong>Hoy:</strong> {% if detalle.completado %}✅ Completado{% else %}⏳ Pendiente{% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="actividad-info">
+                            <strong>⏰ Hora:</strong> {{ actividad.fecha_inicio|date:"H:i" }} - {{ actividad.fecha_fin|date:"H:i" }}
+                        </div>
+                        
+                        {% if actividad.asignado_a %}
+                        <div class="actividad-usuario">
+                            {% if actividad.asignado_a.perfilusuario.foto %}
+                            <img src="{{ actividad.asignado_a.perfilusuario.foto.url }}" alt="{{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username }}">
+                            {% else %}
+                            <div class="actividad-usuario-placeholder">
+                                {{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username|first|upper }}
+                            </div>
+                            {% endif %}
+                            <span style="font-size: 0.8rem;">{{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username }}</span>
+                        </div>
+                        {% else %}
+                        <div class="actividad-info" style="color: #f44336;">
+                            ⚠️ Sin asignar
+                        </div>
+                        {% endif %}
+                        
+                        <div class="actividad-acciones">
+                            {% if perfil.es_administrador %}
+                            <a href="{% url 'admin_detalle_actividad' actividad.id %}" class="btn-accion btn-ver">Ver</a>
+                            <a href="{% url 'admin_editar_actividad' actividad.id %}" class="btn-accion btn-editar">Editar</a>
+                            {% else %}
+                            <a href="{% url 'trabajador_detalle_actividad' actividad.id %}" class="btn-accion btn-ver">Ver</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
+                {% else %}
+                <div class="empty-day">
+                    No hay actividades
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Hacer las cards arrastrables (opcional, para futuro)
+    document.querySelectorAll('.actividad-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            if (!e.target.closest('.actividad-acciones')) {
+                const verBtn = this.querySelector('.btn-ver');
+                if (verBtn) {
+                    window.location.href = verBtn.href;
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
+

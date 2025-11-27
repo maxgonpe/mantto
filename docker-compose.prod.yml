@@ -1,0 +1,40 @@
+services:
+  mantto:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mantto
+    restart: unless-stopped
+    environment:
+      # Django Settings
+      - DEBUG=False
+      - SECRET_KEY=${SECRET_KEY:-change-this-secret-key-in-production}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-mantto.netgogo.cl}
+      - DJANGO_SETTINGS_MODULE=seguimiento.settings
+      
+      # Database (SQLite por defecto - simple para empezar)
+      - DB_ENGINE=django.db.backends.sqlite3
+      - DB_NAME=/app/data/db.sqlite3
+      
+      # Timezone
+      - TZ=America/Santiago
+    volumes:
+      # Persistir base de datos y media
+      - ./data:/app/data
+      - ./media:/app/media
+      - ./staticfiles:/app/staticfiles
+    networks:
+      - traefik_default
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.mantto.entrypoints: "websecure"
+      traefik.http.routers.mantto.rule: "Host(`mantto.netgogo.cl`)"
+      traefik.http.routers.mantto.tls.certresolver: "letsencrypt"
+      traefik.http.services.mantto.loadbalancer.server.port: "8000"
+      # Middleware para headers de seguridad
+      traefik.http.middlewares.mantto-headers.headers.customrequestheaders.X-Forwarded-Proto: "https"
+      traefik.http.routers.mantto.middlewares: "mantto-headers"
+
+networks:
+  traefik_default:
+    external: true

@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  mantto:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mantto
+    restart: unless-stopped
+    environment:
+      # Django Settings
+      - DEBUG=False
+      - SECRET_KEY=${SECRET_KEY:-change-this-secret-key-in-production}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-mantto.netgogo.cl}
+      - DJANGO_SETTINGS_MODULE=seguimiento.settings
+      
+      # Database (opción 1: SQLite - para desarrollo simple)
+      - DB_ENGINE=django.db.backends.sqlite3
+      - DB_NAME=/app/data/db.sqlite3
+      
+      # Database (opción 2: PostgreSQL - para producción)
+      # Descomenta estas líneas y comenta las de SQLite si usas PostgreSQL
+      # - DB_ENGINE=django.db.backends.postgresql
+      # - DB_NAME=${DB_NAME:-mantto_db}
+      # - DB_USER=${DB_USER:-mantto_user}
+      # - DB_PASSWORD=${DB_PASSWORD:-change-this-password}
+      # - DB_HOST=postgres
+      # - DB_PORT=5432
+      
+      # Timezone
+      - TZ=America/Santiago
+    volumes:
+      # Persistir base de datos y media
+      - ./data:/app/data
+      - ./media:/app/media
+      - ./staticfiles:/app/staticfiles
+    networks:
+      - traefik_default
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.mantto.entrypoints: "websecure"
+      traefik.http.routers.mantto.rule: "Host(`mantto.netgogo.cl`)"
+      traefik.http.routers.mantto.tls.certresolver: "letsencrypt"
+      traefik.http.services.mantto.loadbalancer.server.port: "8000"
+
+  # PostgreSQL (opcional - descomenta si quieres usar PostgreSQL)
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: mantto-postgres
+  #   restart: unless-stopped
+  #   environment:
+  #     - POSTGRES_DB=${DB_NAME:-mantto_db}
+  #     - POSTGRES_USER=${DB_USER:-mantto_user}
+  #     - POSTGRES_PASSWORD=${DB_PASSWORD:-change-this-password}
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - traefik-network
+
+networks:
+  traefik_default:
+    external: true
+
+# volumes:
+#   postgres_data:
+
+

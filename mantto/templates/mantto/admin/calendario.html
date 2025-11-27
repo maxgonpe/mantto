@@ -1,0 +1,428 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Calendario - Mantto{% endblock %}
+
+{% block extra_css %}
+<style>
+    .calendar-view {
+        display: grid;
+        gap: 20px;
+    }
+    .calendar-month {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+    }
+    .month-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .day-names {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+        margin-bottom: 10px;
+    }
+    .day-name {
+        text-align: center;
+        font-weight: bold;
+        color: var(--text-secondary);
+        padding: 10px;
+    }
+    .calendar-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+    }
+    .calendar-day-item {
+        aspect-ratio: 1;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 8px;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.2s;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    .calendar-day-item:hover {
+        background: var(--light-color);
+        border-color: var(--primary-color);
+        z-index: 10;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .calendar-day-item.today {
+        background: var(--primary-color);
+        color: var(--white);
+        border-color: var(--primary-color);
+    }
+    .calendar-day-item.has-activities {
+        background: #E3F2FD;
+    }
+    .day-number {
+        font-weight: bold;
+        margin-bottom: 4px;
+        font-size: 0.9rem;
+    }
+    .day-activities {
+        font-size: 0.65rem;
+        overflow: hidden;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .activity-item-mini {
+        background: rgba(33, 150, 243, 0.1);
+        border-left: 2px solid var(--primary-color);
+        padding: 2px 4px;
+        border-radius: 3px;
+        margin-bottom: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.6rem;
+        line-height: 1.2;
+    }
+    .calendar-day-item.today .activity-item-mini {
+        background: rgba(255, 255, 255, 0.2);
+        border-left-color: var(--white);
+    }
+    .activity-name {
+        font-weight: 600;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .activity-info {
+        font-size: 0.55rem;
+        opacity: 0.8;
+        margin-top: 1px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+    }
+    .activity-status {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        margin-right: 2px;
+    }
+    .activity-status.iniciada { background: #2196F3; }
+    .activity-status.en_proceso { background: #FF9800; }
+    .activity-status.detenida { background: #F44336; }
+    .activity-status.terminada { background: #4CAF50; }
+    .activity-count {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        background: var(--primary-color);
+        color: var(--white);
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        font-weight: bold;
+    }
+    .calendar-day-item.today .activity-count {
+        background: rgba(255, 255, 255, 0.3);
+    }
+    .activity-tooltip {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--dark-color);
+        color: var(--white);
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        margin-bottom: 5px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+        z-index: 1000;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .activity-tooltip::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-top-color: var(--dark-color);
+    }
+    .calendar-day-item:hover .activity-tooltip {
+        opacity: 1;
+    }
+    .activities-list {
+        margin-top: 30px;
+    }
+    .activity-calendar-item {
+        padding: 15px;
+        border-left: 4px solid var(--primary-color);
+        margin-bottom: 15px;
+        background: var(--white);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        transition: all 0.2s;
+    }
+    .activity-calendar-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        border-left-width: 6px;
+    }
+    /* Colores de fondo según estado */
+    .activity-calendar-item.estado-iniciada {
+        background: #E0E0E0; /* Gris */
+        border-left-color: #757575;
+    }
+    .activity-calendar-item.estado-en_proceso {
+        background: #FFF9C4; /* Amarillo claro */
+        border-left-color: #FBC02D;
+    }
+    .activity-calendar-item.estado-detenida {
+        background: #FFEBEE; /* Rojo claro */
+        border-left-color: #F44336;
+    }
+    .activity-calendar-item.estado-terminada {
+        background: #E8F5E9; /* Verde claro */
+        border-left-color: #4CAF50;
+    }
+    .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .badge-iniciada { background: #E3F2FD; color: #1976D2; }
+    .badge-en_proceso { background: #FFF3E0; color: #F57C00; }
+    .badge-detenida { background: #FFEBEE; color: #D32F2F; }
+    .badge-terminada { background: #E8F5E9; color: #388E3C; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card-header" style="margin-bottom: 20px;">
+    <h1 class="card-title">Calendario de Actividades</h1>
+    <a href="{% url 'admin_crear_actividad' %}" class="btn btn-primary">+ Nueva Actividad</a>
+</div>
+
+<div class="calendar-view">
+    <div class="calendar-month">
+        <div class="month-header">
+            <h2>{{ fecha_actual|date:"F Y" }}</h2>
+        </div>
+        <div class="day-names">
+            <div class="day-name">Lun</div>
+            <div class="day-name">Mar</div>
+            <div class="day-name">Mié</div>
+            <div class="day-name">Jue</div>
+            <div class="day-name">Vie</div>
+            <div class="day-name">Sáb</div>
+            <div class="day-name">Dom</div>
+        </div>
+        <div class="calendar-days" id="calendar-days">
+            <!-- Calendar will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <div class="activities-list">
+        <h2 style="margin-bottom: 20px;">Todas las Actividades ({{ actividades.count }})</h2>
+        {% for actividad in actividades %}
+        <div class="activity-calendar-item estado-{{ actividad.estado }}" onclick="window.location.href='{% url 'admin_detalle_actividad' actividad.id %}'" style="cursor: pointer;">
+            <div style="display: flex; justify-content: space-between; align-items: start; gap: 15px;">
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                        <strong style="font-size: 1.1rem;">{{ actividad.nombre }}</strong>
+                        <span class="badge badge-{{ actividad.estado }}" style="font-size: 0.75rem; padding: 4px 8px;">
+                            <span class="activity-status {{ actividad.estado }}" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px;"></span>
+                            {{ actividad.get_estado_display }}
+                        </span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary); background: #f5f5f5; padding: 4px 8px; border-radius: 4px;">
+                            {{ actividad.get_tipo_display }}
+                        </span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 0.9rem; color: var(--text-secondary);">
+                        <div>
+                            <strong>📅 Inicio:</strong> {{ actividad.fecha_inicio|date:"d/m/Y H:i" }}
+                        </div>
+                        <div>
+                            <strong>📅 Fin:</strong> {{ actividad.fecha_fin|date:"d/m/Y H:i" }}
+                        </div>
+                        <div>
+                            <strong>👤 Asignado a:</strong> 
+                            {% if actividad.asignado_a %}
+                                <span style="display: inline-flex; align-items: center; gap: 5px;">
+                                    {% if actividad.asignado_a.perfilusuario.foto %}
+                                    <img src="{{ actividad.asignado_a.perfilusuario.foto.url }}" alt="{{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username }}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+                                    {% else %}
+                                    <div style="width: 20px; height: 20px; border-radius: 50%; background: var(--primary-color); color: var(--white); display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold;">
+                                        {{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username|first|upper }}
+                                    </div>
+                                    {% endif %}
+                                    {{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username }}
+                                </span>
+                            {% else %}
+                                <span style="color: #f44336;">Sin asignar</span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <strong>👨‍💼 Creador:</strong> {{ actividad.creador.get_full_name|default:actividad.creador.username }}
+                        </div>
+                    </div>
+                    {% if actividad.descripcion %}
+                    <div style="margin-top: 10px; padding: 8px; background: #f9f9f9; border-radius: 4px; font-size: 0.85rem; color: var(--text-secondary);">
+                        {{ actividad.descripcion|truncatewords:20 }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 40px;">No hay actividades registradas</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Simple calendar generation
+    const today = new Date();
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    
+    const firstDay = new Date(currentYear, currentMonth, 1);
+    const lastDay = new Date(currentYear, currentMonth + 1, 0);
+    
+    const activities = [
+        {% for actividad in actividades %}
+        {
+            id: {{ actividad.id }},
+            nombre: "{{ actividad.nombre|escapejs }}",
+            fecha_inicio: "{{ actividad.fecha_inicio|date:'Y-m-d' }}",
+            fecha_fin: "{{ actividad.fecha_fin|date:'Y-m-d' }}",
+            estado: "{{ actividad.estado }}",
+            estado_display: "{{ actividad.get_estado_display|escapejs }}",
+            asignado_a: "{{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username|escapejs }}" || "Sin asignar",
+            tipo: "{{ actividad.get_tipo_display|escapejs }}",
+            url: "{% url 'admin_detalle_actividad' actividad.id %}"
+        },
+        {% endfor %}
+    ];
+    
+    function generateCalendar() {
+        const calendarDays = document.getElementById('calendar-days');
+        calendarDays.innerHTML = '';
+        
+        // Empty cells for days before month starts
+        const startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+        for (let i = 0; i < startDay; i++) {
+            const emptyDay = document.createElement('div');
+            calendarDays.appendChild(emptyDay);
+        }
+        
+        // Days of the month
+        for (let day = 1; day <= lastDay.getDate(); day++) {
+            const dayElement = document.createElement('div');
+            dayElement.className = 'calendar-day-item';
+            
+            const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const dayActivities = activities.filter(a => {
+                return dateStr >= a.fecha_inicio && dateStr <= a.fecha_fin;
+            });
+            
+            if (day === today.getDate() && currentMonth === today.getMonth()) {
+                dayElement.classList.add('today');
+            }
+            
+            if (dayActivities.length > 0) {
+                dayElement.classList.add('has-activities');
+                
+                // Crear tooltip con información completa
+                const tooltip = document.createElement('div');
+                tooltip.className = 'activity-tooltip';
+                const tooltipContent = dayActivities.map(a => 
+                    `${a.nombre} - ${a.estado_display} - ${a.asignado_a}`
+                ).join('<br>');
+                tooltip.innerHTML = tooltipContent;
+                dayElement.appendChild(tooltip);
+                
+                // Agregar contador de actividades
+                const countBadge = document.createElement('div');
+                countBadge.className = 'activity-count';
+                countBadge.textContent = dayActivities.length;
+                dayElement.appendChild(countBadge);
+            }
+            
+            // Mostrar actividades en el día (máximo 3 visibles)
+            const visibleActivities = dayActivities.slice(0, 3);
+            const activitiesHTML = visibleActivities.map(a => {
+                const nombreCorto = a.nombre.length > 15 ? a.nombre.substring(0, 15) + '...' : a.nombre;
+                return `
+                    <div class="activity-item-mini" onclick="event.stopPropagation(); window.location.href='${a.url}'">
+                        <span class="activity-name">${nombreCorto}</span>
+                        <span class="activity-info">
+                            <span class="activity-status ${a.estado}"></span>
+                            <span>${a.asignado_a.length > 8 ? a.asignado_a.substring(0, 8) + '...' : a.asignado_a}</span>
+                        </span>
+                    </div>
+                `;
+            }).join('');
+            
+            const moreCount = dayActivities.length > 3 ? dayActivities.length - 3 : 0;
+            
+            dayElement.innerHTML = `
+                <div class="day-number">${day}</div>
+                <div class="day-activities">
+                    ${activitiesHTML}
+                    ${moreCount > 0 ? `<div class="activity-item-mini" style="text-align: center; font-weight: bold;">+${moreCount} más</div>` : ''}
+                </div>
+            `;
+            
+            // Agregar tooltip si hay actividades
+            if (dayActivities.length > 0) {
+                const tooltip = document.createElement('div');
+                tooltip.className = 'activity-tooltip';
+                const tooltipContent = dayActivities.map(a => 
+                    `📋 ${a.nombre}<br>👤 ${a.asignado_a}<br>📊 ${a.estado_display}<br>🏷️ ${a.tipo}`
+                ).join('<br><br>');
+                tooltip.innerHTML = tooltipContent;
+                dayElement.appendChild(tooltip);
+                
+                // Agregar contador
+                const countBadge = document.createElement('div');
+                countBadge.className = 'activity-count';
+                countBadge.textContent = dayActivities.length;
+                dayElement.appendChild(countBadge);
+            }
+            
+            // Hacer clic en el día para ver todas las actividades
+            dayElement.addEventListener('click', function(e) {
+                if (!e.target.closest('.activity-item-mini')) {
+                    // Scroll a la lista de actividades
+                    document.querySelector('.activities-list').scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+            
+            calendarDays.appendChild(dayElement);
+        }
+    }
+    
+    generateCalendar();
+</script>
+{% endblock %}
+

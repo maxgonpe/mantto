@@ -1,0 +1,63 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Excepción de Bono - Mantto{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">🚫 {% if excepcion_existente %}Editar{% else %}Crear{% endif %} Excepción de Bono</h2>
+        <a href="{% url 'admin_detalle_actividad' actividad.id %}" class="btn btn-secondary btn-sm">← Volver</a>
+    </div>
+    
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <div style="background: #FFF3E0; padding: 15px; border-radius: 8px; margin-bottom: 30px;">
+            <strong>⚠️ Información:</strong>
+            <p style="margin-top: 10px; font-size: 0.9rem;">
+                <strong>Actividad:</strong> {{ actividad.nombre }}<br>
+                <strong>Bono Fijo:</strong> ${{ actividad.bono_fijo|default:"0.00"|floatformat:2 }}<br><br>
+                Al crear una excepción, esta actividad <strong>no generará bonos</strong>, incluso si tiene un bono fijo asignado.
+            </p>
+        </div>
+        
+        {% if excepcion_existente %}
+        <div style="background: #E8F5E9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>✅ Excepción Activa:</strong>
+            <p style="margin-top: 10px; font-size: 0.9rem;">{{ excepcion_existente.motivo }}</p>
+            <p style="margin-top: 10px; font-size: 0.85rem; color: var(--text-secondary);">
+                Creada el {{ excepcion_existente.fecha_creacion|date:"d/m/Y H:i" }} por {{ excepcion_existente.creado_por.username }}
+            </p>
+        </div>
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.motivo.label }}</label>
+                {{ form.motivo }}
+                <small style="color: var(--text-secondary); font-size: 0.85rem;">
+                    Explica por qué esta actividad no debe generar bonos
+                </small>
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 30px;">
+                <button type="submit" class="btn btn-warning" style="padding: 12px 30px;">
+                    {% if excepcion_existente %}✏️ Actualizar{% else %}🚫 Crear{% endif %} Excepción
+                </button>
+                {% if excepcion_existente %}
+                <button type="submit" name="eliminar" class="btn btn-danger" style="padding: 12px 30px;" onclick="return confirm('¿Estás seguro de eliminar esta excepción?')">
+                    🗑️ Eliminar Excepción
+                </button>
+                {% endif %}
+                <a href="{% url 'admin_detalle_actividad' actividad.id %}" class="btn btn-secondary" style="padding: 12px 30px;">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+
+

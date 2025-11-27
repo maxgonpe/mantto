@@ -1,0 +1,105 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Gestión de Usuarios - Mantto{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Gestión de Usuarios</h2>
+        <a href="{% url 'admin_crear_usuario' %}" class="btn btn-primary btn-sm">➕ Crear Usuario</a>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr style="background: var(--bg-secondary); border-bottom: 2px solid var(--border-color);">
+                    <th style="padding: 12px; text-align: left;">Usuario</th>
+                    <th style="padding: 12px; text-align: left;">Nombre Completo</th>
+                    <th style="padding: 12px; text-align: left;">Email</th>
+                    <th style="padding: 12px; text-align: left;">Tipo</th>
+                    <th style="padding: 12px; text-align: left;">Cargo</th>
+                    <th style="padding: 12px; text-align: left;">Estado</th>
+                    <th style="padding: 12px; text-align: left;">Fecha Registro</th>
+                    <th style="padding: 12px; text-align: center;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 12px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            {% if usuario.perfilusuario.foto %}
+                                <img src="{{ usuario.perfilusuario.foto.url }}" alt="{{ usuario.username }}" 
+                                     style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary-color); color: var(--white); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+                                    {{ usuario.username|first|upper }}
+                                </div>
+                            {% endif %}
+                            <strong>{{ usuario.username }}</strong>
+                        </div>
+                    </td>
+                    <td style="padding: 12px;">{{ usuario.perfilusuario.nombre_completo|default:"-" }}</td>
+                    <td style="padding: 12px;">{{ usuario.email|default:"-" }}</td>
+                    <td style="padding: 12px;">
+                        <span class="badge {% if usuario.perfilusuario.tipo == 'admin' %}badge-iniciada{% else %}badge-terminada{% endif %}">
+                            {{ usuario.perfilusuario.get_tipo_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px;">{{ usuario.perfilusuario.cargo|default:"-" }}</td>
+                    <td style="padding: 12px;">
+                        {% if usuario.is_active %}
+                            <span class="badge badge-terminada">Activo</span>
+                        {% else %}
+                            <span class="badge badge-detenida">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">{{ usuario.date_joined|date:"d/m/Y H:i" }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <div style="display: flex; gap: 5px; justify-content: center;">
+                            <a href="{% url 'admin_editar_usuario' usuario.id %}" 
+                               class="btn btn-primary btn-sm" 
+                               title="Editar">
+                                ✏️
+                            </a>
+                            {% if usuario.id != user.id %}
+                            <button onclick="confirmarEliminar({{ usuario.id }}, '{{ usuario.username }}')" 
+                                    class="btn btn-danger btn-sm" 
+                                    title="Eliminar">
+                                🗑️
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="padding: 20px; text-align: center; color: var(--text-secondary);">
+                        No hay usuarios registrados
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Formulario oculto para eliminar -->
+<form id="formEliminar" method="POST" style="display: none;">
+    {% csrf_token %}
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmarEliminar(usuarioId, username) {
+    if (confirm(`¿Estás seguro de que deseas eliminar al usuario "${username}"?\n\nEsta acción no se puede deshacer.`)) {
+        const form = document.getElementById('formEliminar');
+        form.action = `/app-admin/usuarios/${usuarioId}/eliminar/`;
+        form.submit();
+    }
+}
+</script>
+{% endblock %}
+

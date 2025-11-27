@@ -1,0 +1,85 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Clonar Actividades - Mantto{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">📋 Clonar Actividades</h2>
+        <a href="{% url 'admin_calendario' %}" class="btn btn-secondary btn-sm">← Volver al Calendario</a>
+    </div>
+    
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div style="background: #E3F2FD; padding: 15px; border-radius: 8px; margin-bottom: 30px;">
+            <strong>ℹ️ ¿Cómo funciona?</strong>
+            <p style="margin-top: 10px; font-size: 0.9rem;">
+                Selecciona el rango de fechas de las actividades que quieres clonar y la fecha de inicio del nuevo rango. 
+                El sistema calculará automáticamente las nuevas fechas manteniendo la misma duración de cada actividad.
+            </p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3 style="margin-bottom: 15px; color: var(--primary-color);">📅 Rango de Fechas Origen</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 20px;">
+                    Selecciona las fechas de las actividades que quieres clonar
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label">Fecha de Inicio (Origen)</label>
+                    <input type="date" name="fecha_inicio_origen" class="form-control" 
+                           value="{{ fecha_inicio_sugerida|date:'Y-m-d' }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Fecha de Fin (Origen)</label>
+                    <input type="date" name="fecha_fin_origen" class="form-control" 
+                           value="{{ fecha_fin_sugerida|date:'Y-m-d' }}" required>
+                </div>
+            </div>
+            
+            <div style="background: #E8F5E9; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3 style="margin-bottom: 15px; color: var(--success-color);">🎯 Rango de Fechas Destino</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 20px;">
+                    Selecciona la fecha de inicio del nuevo rango. El sistema calculará automáticamente la fecha de fin.
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label">Fecha de Inicio (Destino)</label>
+                    <input type="date" name="fecha_inicio_destino" class="form-control" required>
+                    <small style="color: var(--text-secondary); font-size: 0.85rem;">
+                        Las actividades se clonarán comenzando desde esta fecha
+                    </small>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 30px;">
+                <button type="submit" class="btn btn-primary" style="padding: 12px 30px;">
+                    🔄 Clonar Actividades
+                </button>
+                <a href="{% url 'admin_calendario' %}" class="btn btn-secondary" style="padding: 12px 30px;">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+        
+        <div style="margin-top: 30px; padding: 15px; background: #FFF3E0; border-radius: 8px;">
+            <strong>⚠️ Nota importante:</strong>
+            <ul style="margin-top: 10px; padding-left: 20px; font-size: 0.9rem; color: var(--text-secondary);">
+                <li>Las actividades clonadas se crearán con el estado "Iniciada"</li>
+                <li>Se mantendrá el mismo trabajador asignado</li>
+                <li>Se clonarán los insumos asociados</li>
+                <li>Los detalles diarios se generarán automáticamente</li>
+                <li>Las actividades clonadas tendrán "(Clonada)" en el nombre</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

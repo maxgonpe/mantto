@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpieza de Service Worker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2196F3; }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover { background: #1976D2; }
+        #log {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .error { color: #721c24; }
+        .success { color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Limpieza Completa de Service Workers</h1>
+        <p><strong>Este HTML NO tiene Service Worker.</strong> Úsalo para limpiar todo.</p>
+        <button onclick="limpiarTodo()">Limpiar TODO y Recargar</button>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        function log(msg, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            const color = type === 'success' ? '#155724' : type === 'error' ? '#721c24' : '#333';
+            logDiv.innerHTML += `<div style="color: ${color}; margin: 5px 0;">[${time}] ${msg}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        async function limpiarTodo() {
+            log('🧹 Iniciando limpieza completa...', 'info');
+            
+            // 1. Desregistrar TODOS los Service Workers
+            if ('serviceWorker' in navigator) {
+                try {
+                    const registrations = await navigator.serviceWorker.getRegistrations();
+                    log(`📋 Encontrados ${registrations.length} Service Workers`, 'info');
+                    
+                    for(let registration of registrations) {
+                        const success = await registration.unregister();
+                        log(`${success ? '✅' : '❌'} SW: ${registration.scope}`, success ? 'success' : 'error');
+                    }
+                } catch (err) {
+                    log(`❌ Error: ${err.message}`, 'error');
+                }
+            }
+            
+            // 2. Limpiar TODOS los caches
+            if ('caches' in window) {
+                try {
+                    const cacheNames = await caches.keys();
+                    log(`📋 Encontrados ${cacheNames.length} caches`, 'info');
+                    
+                    for(let cacheName of cacheNames) {
+                        await caches.delete(cacheName);
+                        log(`🗑️ Eliminado: ${cacheName}`, 'success');
+                    }
+                } catch (err) {
+                    log(`❌ Error: ${err.message}`, 'error');
+                }
+            }
+            
+            // 3. Limpiar storage
+            try {
+                localStorage.clear();
+                sessionStorage.clear();
+                log('✅ Storage limpiado', 'success');
+            } catch (err) {
+                log(`⚠️ Error: ${err.message}`, 'error');
+            }
+            
+            log('✅ Limpieza completada!', 'success');
+            log('🔄 Redirigiendo en 2 segundos...', 'info');
+            
+            setTimeout(() => {
+                window.location.href = '/?nocache=' + Date.now();
+            }, 2000);
+        }
+
+        // Auto-ejecutar
+        window.addEventListener('load', () => {
+            log('Página de limpieza cargada. Haz clic en el botón para limpiar.', 'info');
+        });
+    </script>
+</body>
+</html>
+
+
+
+

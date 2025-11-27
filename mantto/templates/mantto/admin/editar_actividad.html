@@ -1,0 +1,68 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Editar Actividad - Mantto{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Editar Actividad</h2>
+        <a href="{% url 'admin_detalle_actividad' actividad.id %}" class="btn btn-secondary btn-sm">← Volver</a>
+    </div>
+    
+    <form method="post" style="margin-top: 20px;">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.nombre.label }}</label>
+            {{ form.nombre }}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.descripcion.label }}</label>
+            {{ form.descripcion }}
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label class="form-label">{{ form.fecha_inicio.label }}</label>
+                {{ form.fecha_inicio }}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.fecha_fin.label }}</label>
+                {{ form.fecha_fin }}
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label class="form-label">{{ form.estado.label }}</label>
+                {{ form.estado }}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.asignado_a.label }}</label>
+                {{ form.asignado_a }}
+            </div>
+        </div>
+        
+        <div style="background: #E3F2FD; padding: 20px; border-radius: 8px; margin-top: 30px; margin-bottom: 20px;">
+            <h3 style="margin-bottom: 15px; color: var(--primary-color);">💰 Bono de la Actividad</h3>
+            <div class="form-group">
+                <label class="form-label">{{ form.bono_fijo.label }}</label>
+                {{ form.bono_fijo }}
+                <small style="color: var(--text-secondary); font-size: 0.85rem; display: block; margin-top: 5px;">
+                    Monto fijo que se multiplicará por el factor de cumplimiento promedio. El bono final se calculará automáticamente cuando se complete la actividad.
+                </small>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; display: flex; gap: 15px;">
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            <a href="{% url 'admin_detalle_actividad' actividad.id %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

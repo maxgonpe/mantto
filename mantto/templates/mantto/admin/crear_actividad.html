@@ -1,0 +1,89 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Crear Actividad - Mantto{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Crear Nueva Actividad</h2>
+        <a href="{% url 'admin_calendario' %}" class="btn btn-secondary btn-sm">← Volver</a>
+    </div>
+    
+    <form method="post" style="margin-top: 20px;">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.nombre.label }}</label>
+            {{ form.nombre }}
+            {% if form.nombre.errors %}
+            <div style="color: var(--danger-color); margin-top: 5px;">{{ form.nombre.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.descripcion.label }}</label>
+            {{ form.descripcion }}
+            {% if form.descripcion.errors %}
+            <div style="color: var(--danger-color); margin-top: 5px;">{{ form.descripcion.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label class="form-label">{{ form.fecha_inicio.label }}</label>
+                {{ form.fecha_inicio }}
+                {% if form.fecha_inicio.errors %}
+                <div style="color: var(--danger-color); margin-top: 5px;">{{ form.fecha_inicio.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.fecha_fin.label }}</label>
+                {{ form.fecha_fin }}
+                {% if form.fecha_fin.errors %}
+                <div style="color: var(--danger-color); margin-top: 5px;">{{ form.fecha_fin.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label class="form-label">{{ form.estado.label }}</label>
+                {{ form.estado }}
+                {% if form.estado.errors %}
+                <div style="color: var(--danger-color); margin-top: 5px;">{{ form.estado.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.asignado_a.label }}</label>
+                {{ form.asignado_a }}
+                {% if form.asignado_a.errors %}
+                <div style="color: var(--danger-color); margin-top: 5px;">{{ form.asignado_a.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div style="background: #E3F2FD; padding: 20px; border-radius: 8px; margin-top: 30px; margin-bottom: 20px;">
+            <h3 style="margin-bottom: 15px; color: var(--primary-color);">💰 Bono de la Actividad (Opcional)</h3>
+            <div class="form-group">
+                <label class="form-label">{{ form.bono_fijo.label }}</label>
+                {{ form.bono_fijo }}
+                <small style="color: var(--text-secondary); font-size: 0.85rem; display: block; margin-top: 5px;">
+                    Monto fijo que se multiplicará por el factor de cumplimiento promedio. El bono final se calculará automáticamente cuando se complete la actividad.
+                </small>
+                {% if form.bono_fijo.errors %}
+                <div style="color: var(--danger-color); margin-top: 5px;">{{ form.bono_fijo.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; display: flex; gap: 15px;">
+            <button type="submit" class="btn btn-primary">Crear Actividad</button>
+            <a href="{% url 'admin_calendario' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

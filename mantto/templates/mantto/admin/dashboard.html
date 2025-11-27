@@ -1,0 +1,81 @@
+{% extends 'mantto/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Administrador - Mantto{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_actividades }}</div>
+        <div class="stat-label">Total Actividades</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ actividades_en_proceso }}</div>
+        <div class="stat-label">En Proceso</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ actividades_terminadas }}</div>
+        <div class="stat-label">Terminadas</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ actividades_detenidas }}</div>
+        <div class="stat-label">Detenidas</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Actividades Recientes</h2>
+        <a href="{% url 'admin_calendario' %}" class="btn btn-primary btn-sm">Ver Calendario</a>
+    </div>
+    <div class="activity-list">
+        {% for actividad in actividades_recientes %}
+        <div class="activity-item estado-{{ actividad.estado }}" onclick="window.location.href='{% url 'admin_detalle_actividad' actividad.id %}'">
+            <div class="activity-header">
+                <div>
+                    <div class="activity-title">{{ actividad.nombre }}</div>
+                    <div class="activity-meta">
+                        <span>📅 {{ actividad.fecha_inicio|date:"d/m/Y H:i" }} - {{ actividad.fecha_fin|date:"d/m/Y H:i" }}</span>
+                        {% if actividad.asignado_a %}
+                        <span style="display: inline-flex; align-items: center; gap: 5px;">
+                            {% if actividad.asignado_a.perfilusuario.foto %}
+                            <img src="{{ actividad.asignado_a.perfilusuario.foto.url }}" alt="{{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username }}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                            <div style="width: 20px; height: 20px; border-radius: 50%; background: var(--primary-color); color: var(--white); display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold;">
+                                {{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username|first|upper }}
+                            </div>
+                            {% endif %}
+                            👤 {{ actividad.asignado_a.get_full_name|default:actividad.asignado_a.username }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <span class="badge badge-{{ actividad.estado }}">{{ actividad.get_estado_display }}</span>
+            </div>
+            {% if actividad.descripcion %}
+            <p style="color: var(--text-secondary); margin-top: 10px;">{{ actividad.descripcion|truncatewords:20 }}</p>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 40px;">No hay actividades registradas</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Trabajadores</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+        {% for trabajador in trabajadores %}
+        <div style="padding: 15px; background: var(--light-color); border-radius: 8px;">
+            <strong>{{ trabajador.nombre_completo|default:trabajador.user.username }}</strong>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 5px;">{{ trabajador.user.email }}</p>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: var(--text-secondary);">No hay trabajadores registrados</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
