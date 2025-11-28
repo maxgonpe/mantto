@@ -255,12 +255,18 @@
                             {{ actividad.get_tipo_display }}
                         </span>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 0.9rem; color: var(--text-secondary);">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 0.95rem;">
                         <div>
-                            <strong>📅 Inicio:</strong> {{ actividad.fecha_inicio|date:"d/m/Y H:i" }}
+                            <strong style="color: var(--primary-color);">📅 Inicio:</strong>
+                            <span style="font-weight: bold; color: var(--primary-color); background: #E3F2FD; padding: 3px 8px; border-radius: 4px; display: inline-block; margin-top: 3px;">
+                                {{ actividad.fecha_inicio|date:"d/m/Y H:i" }}
+                            </span>
                         </div>
                         <div>
-                            <strong>📅 Fin:</strong> {{ actividad.fecha_fin|date:"d/m/Y H:i" }}
+                            <strong style="color: var(--primary-color);">📅 Fin:</strong>
+                            <span style="font-weight: bold; color: var(--primary-color); background: #E3F2FD; padding: 3px 8px; border-radius: 4px; display: inline-block; margin-top: 3px;">
+                                {{ actividad.fecha_fin|date:"d/m/Y H:i" }}
+                            </span>
                         </div>
                         <div>
                             <strong>👤 Asignado a:</strong> 

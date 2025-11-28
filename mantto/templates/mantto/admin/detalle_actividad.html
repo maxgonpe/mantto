@@ -17,12 +17,16 @@
                 <span class="badge badge-{{ actividad.estado }}" style="margin-left: 10px;">{{ actividad.get_estado_display }}</span>
             </div>
             <div>
-                <strong>Fecha Inicio:</strong>
-                <div>{{ actividad.fecha_inicio|date:"d/m/Y H:i" }}</div>
+                <strong>📅 Fecha Inicio:</strong>
+                <div style="font-size: 1.1rem; font-weight: bold; color: var(--primary-color); margin-top: 5px;">
+                    {{ actividad.fecha_inicio|date:"d/m/Y H:i" }}
+                </div>
             </div>
             <div>
-                <strong>Fecha Fin:</strong>
-                <div>{{ actividad.fecha_fin|date:"d/m/Y H:i" }}</div>
+                <strong>📅 Fecha Fin:</strong>
+                <div style="font-size: 1.1rem; font-weight: bold; color: var(--primary-color); margin-top: 5px;">
+                    {{ actividad.fecha_fin|date:"d/m/Y H:i" }}
+                </div>
             </div>
             <div>
                 <strong>Asignado a:</strong>
@@ -103,7 +107,7 @@
                         <span class="badge badge-{% if bono.pagado %}success{% else %}warning{% endif %}">
                             {% if bono.pagado %}Pagado{% else %}Pendiente{% endif %}
                         </span>
-                        ({{ bono.fecha_generacion|date:"d/m/Y" }})
+                        <span style="color: var(--primary-color); font-weight: bold;">📅 {{ bono.fecha_generacion|date:"d/m/Y" }}</span>
                     </li>
                     {% endfor %}
                 </ul>
@@ -139,6 +143,10 @@
     </div>
     
     <div style="padding: 20px;">
+        <div style="background: #E3F2FD; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary-color);">
+            <strong style="color: var(--primary-color);">💡 Nota:</strong>
+            <p style="margin: 8px 0 0 0; color: var(--text-primary);">Marque aquí para dar por completada la tarea del día correspondiente. Haga clic en cada día para marcarlo como completado o pendiente.</p>
+        </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
             {% for detalle in detalles %}
             <div class="detalle-dia {% if detalle.completado %}completado{% else %}pendiente{% endif %}" 
@@ -149,14 +157,14 @@
                         transition: all 0.3s;"
                  onclick="toggleDia({{ actividad.id }}, {{ detalle.id }}, {% if detalle.completado %}false{% else %}true{% endif %})">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <strong style="color: {% if detalle.completado %}var(--success-color){% else %}var(--text-primary){% endif %};">
-                        {{ detalle.fecha|date:"d/m/Y" }}
+                    <strong style="color: {% if detalle.completado %}var(--success-color){% else %}var(--text-primary){% endif %}; font-size: 1.1rem;">
+                        📅 {{ detalle.fecha|date:"d/m/Y" }}
                     </strong>
                     <span style="font-size: 1.5rem;">
                         {% if detalle.completado %}✅{% else %}⏳{% endif %}
                     </span>
                 </div>
-                <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                <div style="font-size: 0.9rem; color: var(--primary-color); font-weight: 500; margin-top: 5px;">
                     {{ detalle.fecha|date:"l"|capfirst }}
                 </div>
                 {% if detalle.completado and detalle.completado_por %}
@@ -228,7 +236,9 @@
                     {% endif %}
                     <strong>{{ seguimiento.creado_por.get_full_name|default:seguimiento.creado_por.username }}</strong>
                 </div>
-                <span style="color: var(--text-secondary); font-size: 0.9rem;">{{ seguimiento.fecha_creacion|date:"d/m/Y H:i" }}</span>
+                <span style="color: var(--primary-color); font-size: 0.95rem; font-weight: bold; background: #E3F2FD; padding: 4px 10px; border-radius: 4px;">
+                    📅 {{ seguimiento.fecha_creacion|date:"d/m/Y H:i" }}
+                </span>
             </div>
             <p>{{ seguimiento.descripcion }}</p>
             {% if seguimiento.imagen %}
@@ -288,7 +298,9 @@
                     <p style="margin-top: 10px;">{{ insumo.descripcion }}</p>
                     {% endif %}
                 </div>
-                <span style="color: var(--text-secondary); font-size: 0.9rem;">{{ insumo.fecha_creacion|date:"d/m/Y" }}</span>
+                <span style="color: var(--primary-color); font-size: 0.95rem; font-weight: bold; background: #E3F2FD; padding: 4px 10px; border-radius: 4px;">
+                    📅 {{ insumo.fecha_creacion|date:"d/m/Y" }}
+                </span>
             </div>
         </div>
         {% empty %}
@@ -306,7 +318,9 @@
         <div class="activity-item">
             <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
                 <strong>{{ registro.get_tipo_cambio_display }}</strong>
-                <span style="color: var(--text-secondary); font-size: 0.9rem;">{{ registro.fecha|date:"d/m/Y H:i" }}</span>
+                <span style="color: var(--primary-color); font-size: 0.95rem; font-weight: bold; background: #E3F2FD; padding: 4px 10px; border-radius: 4px;">
+                    📅 {{ registro.fecha|date:"d/m/Y H:i" }}
+                </span>
             </div>
             <p style="color: var(--text-secondary);">{{ registro.descripcion }}</p>
             {% if registro.usuario %}

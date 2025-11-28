@@ -35,7 +35,10 @@
                 <div>
                     <div class="activity-title">{{ actividad.nombre }}</div>
                     <div class="activity-meta">
-                        <span>📅 {{ actividad.fecha_inicio|date:"d/m/Y H:i" }} - {{ actividad.fecha_fin|date:"d/m/Y H:i" }}</span>
+                        <span style="font-weight: bold; color: var(--primary-color);">
+                            📅 <span style="background: #E3F2FD; padding: 3px 8px; border-radius: 4px;">{{ actividad.fecha_inicio|date:"d/m/Y H:i" }}</span> - 
+                            <span style="background: #E3F2FD; padding: 3px 8px; border-radius: 4px;">{{ actividad.fecha_fin|date:"d/m/Y H:i" }}</span>
+                        </span>
                         {% if actividad.asignado_a %}
                         <span style="display: inline-flex; align-items: center; gap: 5px;">
                             {% if actividad.asignado_a.perfilusuario.foto %}
