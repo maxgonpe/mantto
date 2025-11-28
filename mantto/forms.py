@@ -57,6 +57,13 @@ class ActividadForm(forms.ModelForm):
 
 
 class SeguimientoForm(forms.ModelForm):
+    fecha_dia = forms.DateField(
+        required=False,
+        label='Asociar a día específico',
+        help_text='Selecciona un día para guardar este seguimiento en las notas de ese día (opcional)',
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'})
+    )
+    
     class Meta:
         model = Seguimiento
         fields = ['descripcion', 'imagen']
@@ -69,12 +76,16 @@ class SeguimientoForm(forms.ModelForm):
             'imagen': 'Imagen (opcional)',
         }
     
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, actividad=None, **kwargs):
         super().__init__(*args, **kwargs)
         # Asegurar que la descripción sea requerida
         self.fields['descripcion'].required = True
         # La imagen es opcional
         self.fields['imagen'].required = False
+        
+        # Si se proporciona una actividad, podemos limitar las fechas disponibles
+        if actividad:
+            self.actividad = actividad
 
 
 class InsumoForm(forms.ModelForm):

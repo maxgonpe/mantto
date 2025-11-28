@@ -765,13 +765,29 @@ def agregar_seguimiento(request, actividad_id):
             perfil.es_administrador):
         return JsonResponse({'error': 'No tienes permisos'}, status=403)
     
-    form = SeguimientoForm(request.POST, request.FILES)
+    form = SeguimientoForm(request.POST, request.FILES, actividad=actividad)
     if form.is_valid():
         try:
             seguimiento = form.save(commit=False)
             seguimiento.actividad = actividad
             seguimiento.creado_por = request.user
             seguimiento.save()
+            
+            # Si se proporcionó una fecha, guardar el texto en las notas del día correspondiente
+            fecha_dia = form.cleaned_data.get('fecha_dia')
+            if fecha_dia:
+                try:
+                    detalle = DetalleActividad.objects.get(actividad=actividad, fecha=fecha_dia)
+                    # Reemplazar las notas con el texto del seguimiento (registro exacto)
+                    detalle.notas = seguimiento.descripcion
+                    detalle.save()
+                except DetalleActividad.DoesNotExist:
+                    # Si no existe el detalle para esa fecha, crearlo
+                    detalle = DetalleActividad.objects.create(
+                        actividad=actividad,
+                        fecha=fecha_dia,
+                        notas=seguimiento.descripcion
+                    )
             
             crear_historial(
                 actividad,

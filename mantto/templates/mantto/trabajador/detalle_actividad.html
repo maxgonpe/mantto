@@ -129,6 +129,14 @@
                 <textarea name="descripcion" class="form-control" rows="3" placeholder="Describe el avance o situación actual..." required></textarea>
             </div>
             <div class="form-group">
+                <label class="form-label">📅 Asociar a día específico (opcional)</label>
+                <input type="date" name="fecha_dia" class="form-control" 
+                       min="{{ actividad.fecha_inicio|date:'Y-m-d' }}" 
+                       max="{{ actividad.fecha_fin|date:'Y-m-d' }}"
+                       title="Selecciona un día para guardar este seguimiento en las notas de ese día">
+                <small style="color: var(--text-secondary);">Si seleccionas un día, el texto del seguimiento se guardará en las notas de ese día</small>
+            </div>
+            <div class="form-group">
                 <label class="form-label">📷 Tomar/Subir Foto</label>
                 <input type="file" name="imagen" accept="image/*" capture="environment" class="form-control">
                 <small style="color: var(--text-secondary);">Puedes tomar una foto directamente o seleccionar una imagen</small>
